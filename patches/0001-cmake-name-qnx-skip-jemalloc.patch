@@ -1,0 +1,13 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 97d5f31c..6a36b34d 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -284,6 +284,8 @@ if(APPLE)
+   set(OS_NAME "osx")
+ elseif(WIN32)
+   set(OS_NAME "windows")
++elseif(CMAKE_SYSTEM_NAME STREQUAL "QNX")
++  set(OS_NAME "qnx")
+ elseif(UNIX)
+   set(OS_NAME "linux") # sorry BSD
+ else()

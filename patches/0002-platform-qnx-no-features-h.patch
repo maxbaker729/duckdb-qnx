@@ -1,0 +1,22 @@
+diff --git a/src/include/duckdb/common/platform.hpp b/src/include/duckdb/common/platform.hpp
+index c25673ab..8bb6a472 100644
+--- a/src/include/duckdb/common/platform.hpp
++++ b/src/include/duckdb/common/platform.hpp
+@@ -15,7 +15,7 @@
+ #define DUCKDB_QUOTE_DEFINE(x)      DUCKDB_QUOTE_DEFINE_IMPL(x)
+ #endif
+ 
+-#if defined(_WIN32) || defined(__APPLE__) || defined(__FreeBSD__)
++#if defined(_WIN32) || defined(__APPLE__) || defined(__FreeBSD__) || defined(__QNX__)
+ #else
+ #if !defined(_GNU_SOURCE)
+ #define _GNU_SOURCE
+@@ -58,6 +58,8 @@ std::string DuckDBPlatform() { // NOLINT: allow definition in header
+ 	os = "osx";
+ #elif defined(__FreeBSD__)
+ 	os = "freebsd";
++#elif defined(__QNX__)
++	os = "qnx";
+ #endif
+ #if defined(__aarch64__) || defined(__ARM_ARCH_ISA_A64)
+ 	arch = "arm64";
