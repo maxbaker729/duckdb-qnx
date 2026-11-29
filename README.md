@@ -4,7 +4,7 @@ DuckDB (the in-process analytics database) built and run on QNX SDP 8.0.
 DuckDB has no QNX support upstream; this repository holds the build files
 and the patches it needs.
 
-Status: **work in progress** (spike started 2026-11-29).
+Status: **builds and runs on QNX 8.0** (2026-11-29). DuckDB's full test run on QNX is in progress.
 
 ## Versions
 
@@ -42,9 +42,44 @@ Extensions built in: core_functions, parquet, json, icu (DuckDB's defaults).
 | 10 | tests | `termcolor.hpp`: `#error unsupported platform`; `test_remote_optimizer.cpp`: `bzero` not declared (QNX follows POSIX 2008, which removed it) | `0007`: QNX takes termcolor's Unix branch; `memset` instead of `bzero` |
 | 11 | link | `undefined reference to 'socket'`, `send`, `setsockopt` (DuckDB's built-in HTTP client): QNX keeps the BSD socket functions in a separate `libsocket` | `0001`: link `socket` on QNX, as DuckDB already adds `ws2_32` on Windows |
 
-## Results on QNX
+## Results on QNX (QEMU aarch64le guest, 2026-11-29)
 
-To come: the CLI check, the C API check, and DuckDB's fast unit tests.
+**The CLI.** `./run-qnx.sh './duckdb -c "select 42; create table t as select
+range i from range(1000000); select sum(i) from t; select version(); pragma platform;"'`
+
+| query | result on QNX |
+|---|---|
+| `select 42` | 42 |
+| `sum(i)` over a million rows | 499999500000 (correct) |
+| `version()` | v2.0.1-0-g8d78114e |
+| `pragma platform` | qnx_arm64 |
+
+**The C API.** `examples/capi.c` opens a database file, creates a table,
+inserts, runs a `GROUP BY` and closes:
+
+```
+cycle 1: average 4.05 V
+cycle 2: average 3.90 V
+```
+
+**DuckDB's own tests.** `unittest --test-dir` with DuckDB's `test/` and
+`data/` copied to the guest. A single test file
+(`test/sql/aggregate/aggregates/test_avg.test`) passes, 45 assertions. The
+full default run (slow tests excluded) is in `results/unittest-qnx.txt`
+once it finishes.
+
+## Running it
+
+```bash
+./build-qnx.sh 4                 # in the qnx-duckdb container
+./run-qnx.sh push                # strip and copy duckdb, unittest, libduckdb.so to /tmp/duck
+./run-qnx.sh './duckdb -c "select 42"'
+```
+
+The guest needs room: the stock image's 60 MB data partition and 3,000
+inodes are too small. The QEMU image used here was built with a 1 GB data
+partition and 100,000 inodes (`mkqnximage --data-size=1024
+--data-inodes=100000`).
 
 ## Licence
 
