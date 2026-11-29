@@ -4,7 +4,7 @@ DuckDB (the in-process analytics database) built and run on QNX SDP 8.0.
 DuckDB has no QNX support upstream; this repository holds the build files
 and the patches it needs.
 
-Status: **builds and runs on QNX 8.0** (2026-11-29). DuckDB's full test run on QNX is in progress.
+Status: **builds and runs on QNX 8.0** (2026-11-29). Twelve fixes, seven patch files. DuckDB's full test run on QNX is in progress.
 
 ## Versions
 
@@ -39,6 +39,7 @@ Extensions built in: core_functions, parquet, json, icu (DuckDB's defaults).
 | 7 | `duckdb.h` | `conflicting declaration 'typedef uint32_t sel_t'`: QNX's `<sys/types.h>` declares an unused `sel_t` (unsigned short) under `_QNX_SOURCE` | `0005` + `0001`: set `_SEL_T_DEFINED` so QNX skips its copy. Programs using the C API on QNX include `duckdb.h` before system headers, or define `_SEL_T_DEFINED`. |
 | 8 | build | `duckdb_platform_binary: not found`: the build runs a freshly built program to learn its platform, and a QNX program cannot run on the Linux build host | build flag `-DDUCKDB_EXPLICIT_PLATFORM=qnx_arm64` (DuckDB's own message suggests it). No DuckDB change. |
 | 9 | `block_allocator.cpp` | `madvise` and `MADV_DONTNEED` not declared: QNX has no `madvise()` | `0006`: use POSIX `posix_madvise()` on QNX, advisory only |
+| 12 | `block_allocator.cpp` (found by `test/sql/settings/block_allocator_memory.test`) | No error, but DuckDB's block allocator silently switched itself off: it reserves a large range of address space with `mmap`, and QNX backs anonymous mappings with memory at once, so the reservation failed | `0006`: add `MAP_LAZY` on QNX, which makes it a reservation as on Linux |
 | 10 | tests | `termcolor.hpp`: `#error unsupported platform`; `test_remote_optimizer.cpp`: `bzero` not declared (QNX follows POSIX 2008, which removed it) | `0007`: QNX takes termcolor's Unix branch; `memset` instead of `bzero` |
 | 11 | link | `undefined reference to 'socket'`, `send`, `setsockopt` (DuckDB's built-in HTTP client): QNX keeps the BSD socket functions in a separate `libsocket` | `0001`: link `socket` on QNX, as DuckDB already adds `ws2_32` on Windows |
 

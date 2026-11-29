@@ -1,0 +1,28 @@
+diff --git a/src/storage/block_allocator.cpp b/src/storage/block_allocator.cpp
+index 04b817d0..4b5f027e 100644
+--- a/src/storage/block_allocator.cpp
++++ b/src/storage/block_allocator.cpp
+@@ -30,6 +30,11 @@ static data_ptr_t AllocateVirtualMemory(const idx_t size) {
+ #if defined(_WIN32)
+ 	// This returns nullptr on failure
+ 	return data_ptr_t(VirtualAlloc(nullptr, size, MEM_RESERVE, PAGE_NOACCESS));
++#elif defined(__QNX__)
++	// QNX backs anonymous mappings with memory at once; MAP_LAZY makes this a
++	// reservation, as on Linux, with pages allocated on first touch
++	const auto ptr = mmap(nullptr, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_LAZY, -1, 0);
++	return ptr == MAP_FAILED ? nullptr : data_ptr_cast(ptr);
+ #else
+ 	const auto ptr = mmap(nullptr, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+ 	return ptr == MAP_FAILED ? nullptr : data_ptr_cast(ptr);
+@@ -74,6 +79,11 @@ static void OnDeallocation(const data_ptr_t pointer, const idx_t size) {
+ #elif defined(__MVS__)
+ 	// the madvice functionality is not available on z/OS in any form
+ 	success = true;
++#elif defined(__QNX__)
++	// QNX has no madvise(); posix_madvise() is advisory, and if it is not
++	// honoured the memory is simply returned later, so failure is not an error
++	(void)posix_madvise(pointer, size, POSIX_MADV_DONTNEED);
++	success = true;
+ #else
+ 	success = madvise(pointer, size, MADV_DONTNEED) == 0;
+ #endif
