@@ -1,3 +1,16 @@
+diff --git a/test/extension/loadable_extension_optimizer_demo.cpp b/test/extension/loadable_extension_optimizer_demo.cpp
+index 3e92b5f6..2ece763f 100644
+--- a/test/extension/loadable_extension_optimizer_demo.cpp
++++ b/test/extension/loadable_extension_optimizer_demo.cpp
+@@ -88,7 +88,7 @@ public:
+ 		}
+ 
+ 		struct sockaddr_in servaddr;
+-		bzero(&servaddr, sizeof(servaddr));
++		memset(&servaddr, 0, sizeof(servaddr));
+ 		// assign IP, PORT
+ 		servaddr.sin_family = AF_INET;
+ 		auto host_string = host.ToString();
 diff --git a/test/extension/test_remote_optimizer.cpp b/test/extension/test_remote_optimizer.cpp
 index a11e38c0..9d21cc4a 100644
 --- a/test/extension/test_remote_optimizer.cpp

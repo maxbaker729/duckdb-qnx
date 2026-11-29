@@ -1,8 +1,19 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 97d5f31c..a2dc6f77 100644
+index 97d5f31c..0d81cf9b 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -284,6 +284,13 @@ if(APPLE)
+@@ -15,6 +15,10 @@ endif()
+ if(MSVC)
+   list(APPEND DUCKDB_SYSTEM_LIBS bcrypt)
+ endif()
++if(CMAKE_SYSTEM_NAME STREQUAL "QNX")
++  # QNX keeps the BSD socket functions (socket, send, setsockopt, ...) in libsocket
++  list(APPEND DUCKDB_SYSTEM_LIBS socket)
++endif()
+ 
+ # Consume optional vcpkg-related cache variables passed by CI/Makefile to avoid
+ # "manually-specified variables were not used by the project" warnings in
+@@ -284,6 +288,13 @@ if(APPLE)
    set(OS_NAME "osx")
  elseif(WIN32)
    set(OS_NAME "windows")
