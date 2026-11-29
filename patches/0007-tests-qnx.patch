@@ -1,0 +1,26 @@
+diff --git a/test/extension/test_remote_optimizer.cpp b/test/extension/test_remote_optimizer.cpp
+index a11e38c0..9d21cc4a 100644
+--- a/test/extension/test_remote_optimizer.cpp
++++ b/test/extension/test_remote_optimizer.cpp
+@@ -40,7 +40,7 @@ TEST_CASE("Test using a remote optimizer pass in case thats important to someone
+ 			printf("Failed to set up socket in child process: %s", strerror(errno));
+ 			exit(1);
+ 		}
+-		bzero(&servaddr, sizeof(servaddr));
++		memset(&servaddr, 0, sizeof(servaddr));
+ 
+ 		servaddr.sin_family = AF_INET;
+ 		servaddr.sin_addr.s_addr = inet_addr("127.0.0.1");
+diff --git a/test/sqlite/termcolor.hpp b/test/sqlite/termcolor.hpp
+index c32f2058..4a036fc3 100644
+--- a/test/sqlite/termcolor.hpp
++++ b/test/sqlite/termcolor.hpp
+@@ -19,7 +19,7 @@
+ #define TERMCOLOR_OS_WINDOWS
+ #elif defined(__APPLE__)
+ #define TERMCOLOR_OS_MACOS
+-#elif defined(__unix__) || defined(__unix) || defined(__MVS__)
++#elif defined(__unix__) || defined(__unix) || defined(__MVS__) || defined(__QNX__)
+ #define TERMCOLOR_OS_LINUX
+ #else
+ #error unsupported platform

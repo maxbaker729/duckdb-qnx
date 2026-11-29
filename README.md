@@ -39,6 +39,7 @@ Extensions built in: core_functions, parquet, json, icu (DuckDB's defaults).
 | 7 | `duckdb.h` | `conflicting declaration 'typedef uint32_t sel_t'`: QNX's `<sys/types.h>` declares an unused `sel_t` (unsigned short) under `_QNX_SOURCE` | `0005` + `0001`: set `_SEL_T_DEFINED` so QNX skips its copy. Programs using the C API on QNX include `duckdb.h` before system headers, or define `_SEL_T_DEFINED`. |
 | 8 | build | `duckdb_platform_binary: not found`: the build runs a freshly built program to learn its platform, and a QNX program cannot run on the Linux build host | build flag `-DDUCKDB_EXPLICIT_PLATFORM=qnx_arm64` (DuckDB's own message suggests it). No DuckDB change. |
 | 9 | `block_allocator.cpp` | `madvise` and `MADV_DONTNEED` not declared: QNX has no `madvise()` | `0006`: use POSIX `posix_madvise()` on QNX, advisory only |
+| 10 | tests | `termcolor.hpp`: `#error unsupported platform`; `test_remote_optimizer.cpp`: `bzero` not declared (QNX follows POSIX 2008, which removed it) | `0007`: QNX takes termcolor's Unix branch; `memset` instead of `bzero` |
 
 ## Results on QNX
 
