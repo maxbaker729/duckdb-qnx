@@ -17,4 +17,4 @@ if [[ "${1:-}" == push ]]; then
   scp "${O[@]}" -P 2222 build/run/duckdb build/run/unittest build/run/libduckdb.so root@localhost:/tmp/duck/
   exit 0
 fi
-ssh "${O[@]}" -p 2222 root@localhost "cd /tmp/duck && LD_LIBRARY_PATH=/tmp/duck $1"
+ssh "${O[@]}" -p 2222 root@localhost "cd /tmp/duck && export LD_LIBRARY_PATH=/tmp/duck && $1"

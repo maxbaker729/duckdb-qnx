@@ -4,7 +4,7 @@ DuckDB (the in-process analytics database) built and run on QNX SDP 8.0.
 DuckDB has no QNX support upstream; this repository holds the build files
 and the patches it needs.
 
-Status: **builds and runs on QNX 8.0** (2026-11-29). Twelve fixes, seven patch files. DuckDB's full test run on QNX is in progress.
+Status: **builds and runs on QNX 8.0** (2026-11-29). Thirteen fixes in eight patch files. DuckDB's own test suite on QNX: **8,621 of 8,661 test cases pass (99.5%)**; the 40 failures are listed and grouped in [`results/unittest-qnx.md`](results/unittest-qnx.md).
 
 ## Versions
 
@@ -39,6 +39,7 @@ Extensions built in: core_functions, parquet, json, icu (DuckDB's defaults).
 | 7 | `duckdb.h` | `conflicting declaration 'typedef uint32_t sel_t'`: QNX's `<sys/types.h>` declares an unused `sel_t` (unsigned short) under `_QNX_SOURCE` | `0005` + `0001`: set `_SEL_T_DEFINED` so QNX skips its copy. Programs using the C API on QNX include `duckdb.h` before system headers, or define `_SEL_T_DEFINED`. |
 | 8 | build | `duckdb_platform_binary: not found`: the build runs a freshly built program to learn its platform, and a QNX program cannot run on the Linux build host | build flag `-DDUCKDB_EXPLICIT_PLATFORM=qnx_arm64` (DuckDB's own message suggests it). No DuckDB change. |
 | 9 | `block_allocator.cpp` | `madvise` and `MADV_DONTNEED` not declared: QNX has no `madvise()` | `0006`: use POSIX `posix_madvise()` on QNX, advisory only |
+| 13 | `file_system.cpp` (found by the memory-limit tests) | No error, but DuckDB's memory limit was 1638 PiB on QNX: `sysconf(_SC_PHYS_PAGES)` returns -1 there, and -1 times the page size wrapped around. On a car computer, DuckDB would never limit its own memory | `0008`: on QNX, add up the `ram` entries of the system page (`SYSPAGE_ENTRY(asinfo)`); the limit is now 80% of real memory (2.3 GiB of 3 GiB) |
 | 12 | `block_allocator.cpp` (found by `test/sql/settings/block_allocator_memory.test`) | No error, but DuckDB's block allocator silently switched itself off: it reserves a large range of address space with `mmap`, and QNX backs anonymous mappings with memory at once, so the reservation failed | `0006`: add `MAP_LAZY` on QNX, which makes it a reservation as on Linux |
 | 10 | tests | `termcolor.hpp`: `#error unsupported platform`; `test_remote_optimizer.cpp`: `bzero` not declared (QNX follows POSIX 2008, which removed it) | `0007`: QNX takes termcolor's Unix branch; `memset` instead of `bzero` |
 | 11 | link | `undefined reference to 'socket'`, `send`, `setsockopt` (DuckDB's built-in HTTP client): QNX keeps the BSD socket functions in a separate `libsocket` | `0001`: link `socket` on QNX, as DuckDB already adds `ws2_32` on Windows |
@@ -64,10 +65,12 @@ cycle 2: average 3.90 V
 ```
 
 **DuckDB's own tests.** `unittest --test-dir` with DuckDB's `test/` and
-`data/` copied to the guest. A single test file
-(`test/sql/aggregate/aggregates/test_avg.test`) passes, 45 assertions. The
-full default run (slow tests excluded) is in `results/unittest-qnx.txt`
-once it finishes.
+`data/` copied to the guest: **8,621 of 8,661 test cases pass (99.5%)**,
+6,091,980 of 6,092,020 assertions. Every failure, grouped by cause, is in
+[`results/unittest-qnx.md`](results/unittest-qnx.md).
+
+**Memory size.** `select current_setting('memory_limit')` → 2.3 GiB on a
+3 GiB guest (patch 0008; it was 1638 PiB before).
 
 ## Running it
 

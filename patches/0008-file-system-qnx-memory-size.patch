@@ -1,0 +1,36 @@
+diff --git a/src/common/file_system.cpp b/src/common/file_system.cpp
+index 04a78aaa..b219f1be 100644
+--- a/src/common/file_system.cpp
++++ b/src/common/file_system.cpp
+@@ -28,6 +28,9 @@
+ #include <string.h>
+ #include <limits.h>
+ #include <sys/stat.h>
++#ifdef __QNX__
++#include <sys/syspage.h>
++#endif
+ #include <sys/statvfs.h>
+ #include <sys/types.h>
+ #include <unistd.h>
+@@ -143,6 +146,21 @@ optional_idx FileSystem::GetAvailableMemory() {
+ 	struct rlimit limit;
+ 	int rlim_rc = getrlimit(RLIMIT_AS, &limit);
+ 	idx_t max_memory = MinValue<idx_t>(limit.rlim_max, UINTPTR_MAX);
++#elif defined(__QNX__)
++	// QNX answers -1 for sysconf(_SC_PHYS_PAGES); its RAM is listed in the
++	// system page as "ram" entries
++	const char *strings = SYSPAGE_ENTRY(strings)->data;
++	const struct asinfo_entry *as = SYSPAGE_ENTRY(asinfo);
++	idx_t entries = _syspage_ptr->asinfo.entry_size / sizeof(*as);
++	idx_t max_memory = 0;
++	for (idx_t i = 0; i < entries; i++) {
++		if (strcmp(strings + as[i].name, "ram") == 0) {
++			max_memory += as[i].end - as[i].start + 1;
++		}
++	}
++	if (max_memory == 0) {
++		return optional_idx();
++	}
+ #else
+ 	idx_t max_memory = MinValue<idx_t>((idx_t)sysconf(_SC_PHYS_PAGES) * (idx_t)sysconf(_SC_PAGESIZE), UINTPTR_MAX);
+ #endif
