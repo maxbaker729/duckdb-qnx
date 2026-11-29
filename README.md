@@ -37,6 +37,8 @@ Extensions built in: core_functions, parquet, json, icu (DuckDB's defaults).
 | 5 | `helper.hpp` and file system | `stat`/`lstat` mismatches: DuckDB sets `DUCKDB_POSIX` only when `__unix__` is defined, and QNX's GCC does not define it | `0003`: QNX counts as POSIX |
 | 6 | bundled libraries | concurrentqueue's semaphore (`m_sema` not declared), mbedtls's Unix detection, fast_float's `endian.h` (QNX has none) | `0004`: QNX counts as Unix-like; skip `endian.h` (GCC gives `__BYTE_ORDER__`) |
 | 7 | `duckdb.h` | `conflicting declaration 'typedef uint32_t sel_t'`: QNX's `<sys/types.h>` declares an unused `sel_t` (unsigned short) under `_QNX_SOURCE` | `0005` + `0001`: set `_SEL_T_DEFINED` so QNX skips its copy. Programs using the C API on QNX include `duckdb.h` before system headers, or define `_SEL_T_DEFINED`. |
+| 8 | build | `duckdb_platform_binary: not found`: the build runs a freshly built program to learn its platform, and a QNX program cannot run on the Linux build host | build flag `-DDUCKDB_EXPLICIT_PLATFORM=qnx_arm64` (DuckDB's own message suggests it). No DuckDB change. |
+| 9 | `block_allocator.cpp` | `madvise` and `MADV_DONTNEED` not declared: QNX has no `madvise()` | `0006`: use POSIX `posix_madvise()` on QNX, advisory only |
 
 ## Results on QNX
 
