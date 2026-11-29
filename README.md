@@ -33,6 +33,10 @@ Extensions built in: core_functions, parquet, json, icu (DuckDB's defaults).
 | 1 | CMake configure | `EXTENSION static build is only intended for Linux and Windows on MVSC`: CMake identifies `qcc` as compiler "QCC", and DuckDB's CMake checks for "GNU" or "Clang" | Toolchain uses QNX's plain GCC drivers (`ntoaarch64-g++`), which CMake identifies as GNU. No DuckDB change. |
 | 2 | CMake / jemalloc | `sys/syscall.h: No such file or directory` in jemalloc: DuckDB names every Unix "linux" and turns its jemalloc allocator on; jemalloc needs Linux system calls | `0001`: name the OS "qnx" when `CMAKE_SYSTEM_NAME` is QNX, so jemalloc stays off and QNX's own allocator is used |
 | 3 | `platform.hpp` | `features.h: No such file or directory`: a glibc header, used to tell glibc from musl | `0002`: skip it on `__QNX__` (as on FreeBSD and macOS) and report the platform as `qnx_arm64` |
+| 4 | everywhere | `strdup`, `realpath`, `usleep`, `read`, `close`, `lstat` "not declared": QNX hides POSIX functions in strict C/C++ modes | `0001`: define `_QNX_SOURCE` for QNX builds |
+| 5 | `helper.hpp` and file system | `stat`/`lstat` mismatches: DuckDB sets `DUCKDB_POSIX` only when `__unix__` is defined, and QNX's GCC does not define it | `0003`: QNX counts as POSIX |
+| 6 | bundled libraries | concurrentqueue's semaphore (`m_sema` not declared), mbedtls's Unix detection, fast_float's `endian.h` (QNX has none) | `0004`: QNX counts as Unix-like; skip `endian.h` (GCC gives `__BYTE_ORDER__`) |
+| 7 | `duckdb.h` | `conflicting declaration 'typedef uint32_t sel_t'`: QNX's `<sys/types.h>` declares an unused `sel_t` (unsigned short) under `_QNX_SOURCE` | `0005` + `0001`: set `_SEL_T_DEFINED` so QNX skips its copy. Programs using the C API on QNX include `duckdb.h` before system headers, or define `_SEL_T_DEFINED`. |
 
 ## Results on QNX
 

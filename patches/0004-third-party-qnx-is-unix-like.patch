@@ -1,0 +1,47 @@
+diff --git a/third_party/concurrentqueue/lightweightsemaphore.h b/third_party/concurrentqueue/lightweightsemaphore.h
+index a0875a39..d87253f9 100644
+--- a/third_party/concurrentqueue/lightweightsemaphore.h
++++ b/third_party/concurrentqueue/lightweightsemaphore.h
+@@ -35,7 +35,7 @@ extern "C" {
+ }
+ #elif defined(__MACH__)
+ #include <mach/mach.h>
+-#elif defined(__unix__)
++#elif defined(__unix__) || defined(__QNX__)
+ #include <semaphore.h>
+ #include <chrono>
+ #elif defined(__MVS__)
+@@ -174,7 +174,7 @@ public:
+ 		}
+ 	}
+ };
+-#elif defined(__unix__) || defined(__MVS__)
++#elif defined(__unix__) || defined(__MVS__) || defined(__QNX__)
+ //---------------------------------------------------------
+ // Semaphore (POSIX, Linux, zOS aka MVS)
+ //---------------------------------------------------------
+diff --git a/third_party/fast_float/fast_float/fast_float.h b/third_party/fast_float/fast_float/fast_float.h
+index 0ce7d21a..314afe15 100644
+--- a/third_party/fast_float/fast_float/fast_float.h
++++ b/third_party/fast_float/fast_float/fast_float.h
+@@ -132,6 +132,8 @@ from_chars_result from_chars(const char *first, const char *last,
+ #include <sys/byteorder.h>
+ #elif defined(__MVS__)
+ #include <sys/endian.h>
++#elif defined(__QNX__)
++// no endian.h on QNX; GCC and Clang define __BYTE_ORDER__, used below
+ #else
+ #include <endian.h>
+ #endif
+diff --git a/third_party/mbedtls/library/common.h b/third_party/mbedtls/library/common.h
+index 1f59b324..3decb6fd 100644
+--- a/third_party/mbedtls/library/common.h
++++ b/third_party/mbedtls/library/common.h
+@@ -40,6 +40,7 @@
+     (defined(__APPLE__) && defined(__MACH__)) ||                  \
+     defined(__HAIKU__) ||                                         \
+     defined(__midipix__) ||                                       \
++    defined(__QNX__) ||                                           \
+     /* Add other Unix-like platform indicators here ^^^^ */ 0
+ /* defined(MBEDTLS_PLATFORM_IS_UNIXLIKE) ==> we can include <unistd.h> */
+ #define MBEDTLS_PLATFORM_IS_UNIXLIKE

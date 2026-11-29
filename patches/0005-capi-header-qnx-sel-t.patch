@@ -1,0 +1,18 @@
+diff --git a/src/include/duckdb.h b/src/include/duckdb.h
+index 292cd2ed..c68e4b1e 100644
+--- a/src/include/duckdb.h
++++ b/src/include/duckdb.h
+@@ -11,6 +11,13 @@
+ 
+ #pragma once
+ 
++#if defined(__QNX__) && !defined(_SEL_T_DEFINED)
++// QNX's <sys/types.h> declares an unrelated, unused sel_t (unsigned short)
++// unless _SEL_T_DEFINED is set. On QNX, include duckdb.h before system
++// headers, or define _SEL_T_DEFINED when compiling.
++#define _SEL_T_DEFINED
++#endif
++
+ #include <stdbool.h>
+ #include <stdint.h>
+ #include <stddef.h>

@@ -1,0 +1,13 @@
+diff --git a/src/include/duckdb/common/helper.hpp b/src/include/duckdb/common/helper.hpp
+index 30eca7b6..8d4520ec 100644
+--- a/src/include/duckdb/common/helper.hpp
++++ b/src/include/duckdb/common/helper.hpp
+@@ -20,7 +20,7 @@
+ 
+ #if defined(_WIN32) || defined(_WIN64)
+ #define DUCKDB_WINDOWS
+-#elif defined(__unix__) || defined(__unix) || (defined(__APPLE__) && defined(__MACH__))
++#elif defined(__unix__) || defined(__unix) || (defined(__APPLE__) && defined(__MACH__)) || defined(__QNX__)
+ #define DUCKDB_POSIX
+ #endif
+ // On macOS, sys/cdefs.h doesn't contain c++:

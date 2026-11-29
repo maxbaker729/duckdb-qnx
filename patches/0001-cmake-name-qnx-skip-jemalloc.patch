@@ -1,13 +1,18 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 97d5f31c..6a36b34d 100644
+index 97d5f31c..a2dc6f77 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -284,6 +284,8 @@ if(APPLE)
+@@ -284,6 +284,13 @@ if(APPLE)
    set(OS_NAME "osx")
  elseif(WIN32)
    set(OS_NAME "windows")
 +elseif(CMAKE_SYSTEM_NAME STREQUAL "QNX")
 +  set(OS_NAME "qnx")
++  # QNX hides POSIX functions (strdup, realpath, usleep, ...) in strict
++  # C/C++ modes unless _QNX_SOURCE is defined.
++  add_definitions(-D_QNX_SOURCE)
++  # ...which also declares an unused sel_t that clashes with duckdb.h's.
++  add_definitions(-D_SEL_T_DEFINED)
  elseif(UNIX)
    set(OS_NAME "linux") # sorry BSD
  else()
