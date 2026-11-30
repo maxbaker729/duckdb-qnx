@@ -85,6 +85,11 @@ inodes are too small. The QEMU image used here was built with a 1 GB data
 partition and 100,000 inodes (`mkqnximage --data-size=1024
 --data-inodes=100000`).
 
+## How it was made
+
+Ported by Max Baker for the QNX Global Hackathon (December 2026), with help
+from an AI coding assistant (Claude Code); every patch reviewed by Max.
+
 ## Licence
 
 MIT, matching DuckDB. DuckDB itself is © DuckDB Foundation, MIT.

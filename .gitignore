@@ -1,3 +1,4 @@
 duckdb/
 build/
 *.log
+.cache/
